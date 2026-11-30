@@ -113,9 +113,9 @@ export class Kitchen {
  this.chunks=this.asset('pan_ragu');this.chunks.position.y=.56;this.makeSpoon(.81);this.makeSteam(.9);}
  plating(count){this.food.position.set(this.phase==='intro'||this.phase==='final'?1.8:0,0,0);
  // v1.9.3: できあがりの場面は、お皿を大きく見せる。
- if(this.phase==='final'){this.food.scale.setScalar(FINAL_PLATE_SCALE);this.food.position.x=2.6;}this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));// v1.12: できあがりは、お皿いっぱいに盛る（麺を広く高く、ソース・チーズも広く）。
- this.plateFill=this.phase==='final'?[[1.17,1.3],[1.42,1.25],[1.42,1.25],[1.2,1.2]]:[[1,1],[1,1],[1,1],[1,1]];const lift=this.plateFill[0][1];
- this.layers[0].position.y=-.06;this.layers[1].position.y=.81*lift+.02*(lift-1);this.layers[2].position.y=.95*lift;this.layers[3].position.set(.05,1.03*lift+.04*(lift-1),-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
+ if(this.phase==='final'){this.food.scale.setScalar(FINAL_PLATE_SCALE);this.food.position.x=2.6;}this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));// v1.12.1: できあがりの盛り付けは元の量に戻した（広げると違和感が出た）。
+ this.plateFill=null;
+ this.layers[0].position.y=-.06;this.layers[1].position.y=.81;this.layers[2].position.y=.95;this.layers[3].position.set(.05,1.03,-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
  updatePlate(dt){if(!this.layers)return;const k=this.reduced?1:1-Math.exp(-dt*7);this.layers.forEach((o,i)=>{this.layerValues[i]+=(this.layerTargets[i]-this.layerValues[i])*k;const p=this.layerValues[i];o.visible=p>.001;const size=Math.max(.001,Math.cbrt(p)),[w,h]=this.plateFill?.[i]||[1,1];o.scale.set(size*1.2*w,size*h,size*1.2*w);});}
  updateState(phase,count,target){
  // Keep the same objects and stir angle across actions. Only scene changes rebuild.
