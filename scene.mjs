@@ -36,7 +36,28 @@ export class Kitchen {
  clear(){const geometries=new Set(),materials=new Set();this.food.traverse(o=>{if(o.userData.sharedFood)return;if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.food.clear();this.food.position.set(0,0,0);this.steam=[];this.spoon=null;this.knife=null;this.chunks=null;this.noodles=null;this.layers=null;this.bubbles=[];this.slices=[];this.pendingChop=null;this.tossItems=null;this.flight=null;this.actionAge=99;this.stirAngle=0;this.stirSpeed=0;}
  display(phase,count,target){this.clear();this.food.scale.setScalar(1);this.phase=phase;this.count=count;this.target=target;this.progress=count/target;this.visualProgress=this.progress;
  if(this.backdrop)this.backdrop.visible=phase==='toss'&&this.backdrop.userData.ready;for(const d of this.decor||[])d.visible=phase!=='toss';
- if(phase==='toss')this.tossing();else if(phase==='chop')this.chopping();else if(phase==='boil')this.boiling();else if(phase==='sauce')this.sauce();else this.plating(phase==='plate'?count:target);}
+ if(phase==='toss')this.tossing();else if(phase==='chop')this.chopping();else if(phase==='boil')this.boiling();else if(phase==='sauce')this.sauce();else if(phase==='intro')this.introTable();else this.plating(phase==='plate'?count:target);}
+ // v1.11: 最初の画面は「これから作る」台。完成のお皿は出さない（元の絵：art/intro/IntroLayout_A.png）。
+ // 奥にカゴの野菜と空の鍋・木べら、手前にまな板と包丁・トマト、横に紙袋のスパゲッティ（art/build_intro_kit.py）。
+ introTable(){const f=this.food;
+ const basket=this.makeBasket(f);basket.position.set(4.25,-.1,-1.55);basket.scale.setScalar(.82);
+ const fill=[['tomato',-.45,.55,.25,.5],['tomato',.42,.55,-.25,.5],['tomato',-.1,.6,.55,.48],['onion',.55,.58,.4,.42],['tomato',-.5,.6,-.4,.46],['tomato',.1,.95,-.05,.46],['carrot',-.15,.95,.25,.5],['carrot',.35,.92,.15,.46]];
+ for(const [n,x,y,z,s] of fill){const o=this.asset(n,basket);o.position.set(x,y,z);o.scale.setScalar(s/.82);if(n==='carrot'){o.rotation.set(.35,x*3,-1.05);}else o.rotation.y=x*5;}
+ const pot=new T.Group();f.add(pot);pot.position.set(1.45,-.1,-2.05);pot.scale.setScalar(.72);
+ const profile=[[0,.29],[1.3,.29],[1.5,.44],[1.55,1.34],[1.51,1.37],[1.46,1.29],[1.41,.48],[1.25,.37],[0,.37]].map(p=>new T.Vector2(...p));this.mesh(new T.LatheGeometry(profile,64),this.mat(0xaebcb9,.25,.78),pot);
+ for(const x of [-1.86,1.86]){const h=this.mesh(new T.TorusGeometry(.3,.065,12,32),this.mat(0x8a9892,.3,.7),pot);h.rotation.x=Math.PI/2;h.position.set(x,1.1,0);}
+ this.curve([[.25,.45,.1],[.7,1.3,.15],[1.35,2.35,.25]],.08,0xa57a42,pot);
+ const board=new T.Group();f.add(board);board.position.set(2.45,-.1,.95);board.rotation.y=-.04;
+ const slab=this.box(3.6,.2,2.1,0xb8844f,board);slab.position.y=.1;const top=this.box(3.5,.03,2,0xd8ad73,board);top.position.y=.205;
+ for(let i=0;i<8;i++)this.curve([[-1.7,.222,-.85+i*.24],[0,.222,-.84+i*.24],[1.7,.222,-.86+i*.24]],.003,0xba8f5b,board);
+ const hole=this.mesh(new T.CylinderGeometry(.12,.12,.04,20),0x9c6d3e,board);hole.position.set(-1.45,.21,0);
+ const knife=this.makeKnife(board);knife.rotation.set(0,1.45,Math.PI/2);knife.position.set(-.05,.26,.25);
+ this.tomato(1.05,.62,-.45,.42,board);
+ const bag=this.asset('pasta_bag',f);bag.position.set(.55,-.1,3.05);bag.rotation.y=.12;bag.scale.setScalar(1.05);}
+ // 包丁（切る場面と同じ形）。立てた形で作るので、寝かせる時は z を 90°。
+ makeKnife(parent){const knife=new T.Group();parent.add(knife);const shape=new T.Shape();shape.moveTo(-.75,.29);shape.lineTo(.65,.29);shape.lineTo(.68,.08);shape.quadraticCurveTo(.1,-.3,-.75,-.29);shape.closePath();
+ const blade=this.mesh(new T.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:true,bevelSize:.012,bevelThickness:.008,bevelSegments:2,steps:1}),this.mat(0xc8d0d0,.2,.85),knife);blade.rotation.y=Math.PI/2;
+ const handle=this.box(.14,.2,.8,0x573621,knife);handle.position.set(0,.17,1.09);for(let i=0;i<3;i++)this.sphere(.076,.18,.87+i*.21,.025,0xadb1a4,knife);return knife;}
  chopping(){const f=this.food;const board=this.box(5.8,.22,3.6,0xb8844f,f);board.position.y=.09;const edge=this.box(5.7,.035,3.5,0xd8ad73,f);edge.position.y=.215;
  for(let i=0;i<14;i++){const grain=this.curve([[-2.7,.236,-1.55+i*.23],[-.8,.236,-1.54+i*.23],[1,.236,-1.57+i*.23],[2.7,.236,-1.55+i*.23]],.003,0xba8f5b,f);}
  this.prep=new T.Group();f.add(this.prep);this.refreshChop(this.count);
@@ -54,14 +75,17 @@ export class Kitchen {
  }
  tossing(){const f=this.food,[bx,,bz]=TOSS.board;const board=this.box(4.3,.22,3,0xb8844f,f);board.position.set(bx,.09,bz);const edge=this.box(4.2,.035,2.9,0xd8ad73,f);edge.position.set(bx,.215,bz);
  for(let i=0;i<12;i++)this.curve([[bx-2.05,.236,bz-1.32+i*.24],[bx-.6,.236,bz-1.31+i*.24],[bx+.7,.236,bz-1.34+i*.24],[bx+2.05,.236,bz-1.32+i*.24]],.003,0xba8f5b,f);
- // Low wicker basket: lathe body, woven bands, rim and two side loops.
- const basket=new T.Group();basket.position.set(...TOSS.basket);f.add(basket);const wicker=new T.MeshStandardMaterial({color:0xb98a52,roughness:.9,side:T.DoubleSide});
+ const basket=this.makeBasket(f);basket.position.set(...TOSS.basket);
+ this.prep=new T.Group();f.add(this.prep);this.refreshToss(this.count);}
+
+ // Low wicker basket: lathe body, woven bands, rim and two side loops. (v1.11: shared with the first screen)
+ makeBasket(f){const basket=new T.Group();f.add(basket);const wicker=new T.MeshStandardMaterial({color:0xb98a52,roughness:.9,side:T.DoubleSide});
  this.mesh(new T.LatheGeometry([[0,0],[.92,0],[1.02,.1],[1.2,.66],[1.24,.72]].map(p=>new T.Vector2(...p)),40),wicker,basket);
  for(let k=0;k<4;k++){const y=.14+k*.15,r=1.04+(y-.1)/.56*.16;const band=this.mesh(new T.TorusGeometry(r,.035,6,48),k%2?0x9c703f:0xc89b62,basket);band.rotation.x=Math.PI/2;band.position.y=y;}
  for(let k=0;k<16;k++){const a=k/16*Math.PI*2,stake=this.box(.05,.68,.05,0x8f6537,basket);stake.position.set(Math.sin(a)*1.12,.37,Math.cos(a)*1.12);stake.rotation.set(Math.cos(a)*.27,0,-Math.sin(a)*.27);}
  const rim=this.mesh(new T.TorusGeometry(1.24,.075,8,56),0xa77a45,basket);rim.rotation.x=Math.PI/2;rim.position.y=.72;
  for(const z of [-1.3,1.3]){const loop=this.mesh(new T.TorusGeometry(.2,.045,6,20,Math.PI),0xa77a45,basket);loop.position.set(0,.72,z);loop.rotation.y=Math.PI/2;}
- this.prep=new T.Group();f.add(this.prep);this.refreshToss(this.count);}
+ return basket;}
  tossLift(type,s){return (type===1?.36:.56)*s;}
  basketSpot(i){const n=this.target,[x,y,z]=TOSS.basket,a=i*2.4+.4,r=i%3===0?.2:.55,layer=Math.floor((n-1-i)/4),type=i%3,s=type===1?.85:.55;return new T.Vector3(x+Math.sin(a)*r,y+.06+this.tossLift(type,s)+layer*.3,z+Math.cos(a)*r*.8);}
  boardSpot(i){const [x,,z]=TOSS.board,type=i%3,round=Math.floor(i/3),s=type===1?.85:.55;return new T.Vector3(x-1.3+type*1.3,.235+this.tossLift(type,s),z-.85+round*.85);}
