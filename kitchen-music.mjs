@@ -1,4 +1,5 @@
 import {SFX} from './sfx.mjs?v=1.4';
+import {plateLayer} from './cooking-motion.mjs?v=1.9.2';
 import {SFX_PACK} from './sfx-pack.mjs?v=1.9.1';
 // v1.9: Freesound（CC0）の録音の効果音（1本のmp3にまとめてある）。無い音・読めない時は sfx.mjs の作った音が鳴る。
 const PACK=new URL('./assets/sfx/kitchen-sfx.mp3?v=1.9.1',import.meta.url).href;
@@ -60,7 +61,7 @@ export class Music {
   else if(phase==='chop')this.sfx('chop',{i:index},.42);
   else if(phase==='boil')this.sfx('bubble');
   else if(phase==='sauce')this.sfx('stir');
-  else if(phase==='plate')this.sfx(['pasta','pour','cheese','basil'][Math.min(3,Math.floor(index/(target/4)))]);}
+  else if(phase==='plate')this.sfx(['pasta','pour','cheese','basil'][plateLayer(index,target)]);}
  celebrate(){this.sfx('fanfare');this.sfx('applause',{},.9);}
  // Quiet simmer under the camera scenes. Only while that scene is being played.
  ambience(kind){if(kind===this.ambient)return;this.ambient=kind;clearInterval(this.ambientTimer);this.ambientTimer=null;if(this.bed){const {s,g}=this.bed,now=this.context.currentTime;this.bed=null;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.08);s.stop(now+.4);}if(!kind)return;const name=kind==='boil'?'simmerBoil':'simmerSauce';const b=this.clips[name];

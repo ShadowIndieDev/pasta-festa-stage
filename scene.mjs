@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {basilPot,oilBottle,lemon,lemonHalf,linen,pantryJar} from './props.mjs?v=1.4';
-import {smooth,knifeHeight,platingFractions,ingredientAt} from './cooking-motion.mjs';
+import {smooth,knifeHeight,platingFractions,ingredientAt} from './cooking-motion.mjs?v=1.9.2';
 // Toss scene layout: basket on the left of the counter, cutting board on the right.
 const TOSS={basket:[-3.2,-.1,.7],board:[1.7,0,.15],flight:.85,veg:['tomato','carrot','onion']};
 const C={cream:0xf5ebd3,wood:0xc29461,green:0x47694f,tomato:0xc84f2e,cheese:0xf1d387,pan:0x374640};

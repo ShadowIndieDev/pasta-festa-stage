@@ -7,6 +7,8 @@ export const STAGES = [
 // v1.6: the toss scene (role 0) is cut; the show starts at chopping. Role 0 stays in names[] so saved names keep their places.
 // 少なめ (amount .67) chops 3 per vegetable = 9; the other amounts keep 24 and 36.
 export const CHOP_FEW=9;
+// v1.9.2: 少なめの盛り付けは7回（内訳は cooking-motion.mjs の PLATE_FEW）。
+export const PLATE_FEW_TOTAL=7;
 // v1.7: 少なめ is the default amount. amountV marks settings saved from v1.7 on; older saved settings switch to 少なめ once.
 export const AMOUNT_VERSION=2;
 export const DEFAULTS={names:['投げる係','切る係','混ぜる係','盛り付け係'],sensitivity:3,amount:.67,amountV:AMOUNT_VERSION,music:true,volume:.22,autoNext:false,device:'',roi:'center',keys:[' ',' ',' ',' '],reduced:false};
@@ -16,7 +18,7 @@ export class Show {
  constructor(settings=DEFAULTS){this.settings=settings;this.reset();}
  reset(){this.index=0;this.count=0;this.total=0;this.status='intro';this.last=-Infinity;}
  get stage(){return STAGES[this.index];}
- get target(){if(this.stage.id==='chop'&&this.settings.amount===.67)return CHOP_FEW;const unit=this.stage.id==='plate'?4:['chop','toss'].includes(this.stage.id)?3:1;return Math.max(unit,Math.round(this.stage.steps*this.settings.amount/unit)*unit);}
+ get target(){if(this.stage.id==='chop'&&this.settings.amount===.67)return CHOP_FEW;if(this.stage.id==='plate'&&this.settings.amount===.67)return PLATE_FEW_TOTAL;const unit=this.stage.id==='plate'?4:['chop','toss'].includes(this.stage.id)?3:1;return Math.max(unit,Math.round(this.stage.steps*this.settings.amount/unit)*unit);}
  start(){if(this.status==='intro'||this.status==='ready'){this.status='playing';this.last=-Infinity;return true;}return false;}
  act(now){if(this.status!=='playing'||now-this.last<1100)return false;this.last=now;this.count++;this.total++;if(this.count>=this.target)this.status='complete';return true;}
  next(){if(this.status!=='complete')return false;if(this.index===STAGES.length-1){this.status='final';return true;}this.index++;this.count=0;this.last=-Infinity;this.status='ready';return true;}
