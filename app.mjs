@@ -1,6 +1,6 @@
 import {Show,STAGES,sanitize} from './state.mjs?v=1.9.2';
 import {plateLayer} from './cooking-motion.mjs?v=1.9.2';
-import {Kitchen} from './scene.mjs?v=1.9.2';
+import {Kitchen} from './scene.mjs?v=1.9.3';
 import {loadFoodKit} from './food-kit.mjs?v=1.1';
 import {CameraMotion} from './camera.mjs?v=1.1';
 import {Music} from './kitchen-music.mjs?v=1.9.2';
@@ -21,7 +21,7 @@ function render(){const s=show.stage,status=show.status==='complete'&&performanc
  if(status==='ready'){$('interlude-kicker').textContent=config.names[s.role];$('interlude-title').textContent=s.name;$('interlude-text').textContent=s.verb;$('continue').textContent='はじめる →';}
  if(status==='complete'){$('interlude-kicker').textContent='';$('interlude-title').textContent='できた！';$('interlude-text').textContent=show.index===STAGES.length-1?'':`つぎは ${config.names[STAGES[show.index+1].role]}`;$('continue').textContent=show.index===STAGES.length-1?'お皿を見る →':'つぎへ →';}
  if(status==='paused'){$('interlude-kicker').textContent='';$('interlude-title').textContent='ひとやすみ';$('interlude-text').textContent='';$('continue').textContent='つづける →';}
- if(status==='final'){$('credits').replaceChildren(...config.names.slice(1).map((n,i)=>{const div=document.createElement('div');div.textContent=n;return div;}));}
+ // v1.9.3: できあがりの場面に係の名前は出さない。
  music.ambience(status==='playing'&&['boil','sauce'].includes(s.id)?s.id:null);
  updateInputHint();}
 async function unlock(){try{await music.unlock();music.configure(config.music,config.volume);await music.loadPack();if(show.status==='playing')music.start();}catch{/* Sound is optional. */}}

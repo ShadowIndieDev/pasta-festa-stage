@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {basilPot,oilBottle,lemon,lemonHalf,linen,pantryJar} from './props.mjs?v=1.4';
 import {smooth,knifeHeight,platingFractions,ingredientAt} from './cooking-motion.mjs?v=1.9.2';
+const FINAL_PLATE_SCALE=1.45;
 // Toss scene layout: basket on the left of the counter, cutting board on the right.
 const TOSS={basket:[-3.2,-.1,.7],board:[1.7,0,.15],flight:.85,veg:['tomato','carrot','onion']};
 const C={cream:0xf5ebd3,wood:0xc29461,green:0x47694f,tomato:0xc84f2e,cheese:0xf1d387,pan:0x374640};
@@ -33,7 +34,7 @@ export class Kitchen {
 
  asset(name,parent=this.food){return this.kit.make(name,parent);}
  clear(){const geometries=new Set(),materials=new Set();this.food.traverse(o=>{if(o.userData.sharedFood)return;if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.food.clear();this.food.position.set(0,0,0);this.steam=[];this.spoon=null;this.knife=null;this.chunks=null;this.noodles=null;this.layers=null;this.bubbles=[];this.slices=[];this.pendingChop=null;this.tossItems=null;this.flight=null;this.actionAge=99;this.stirAngle=0;this.stirSpeed=0;}
- display(phase,count,target){this.clear();this.phase=phase;this.count=count;this.target=target;this.progress=count/target;this.visualProgress=this.progress;
+ display(phase,count,target){this.clear();this.food.scale.setScalar(1);this.phase=phase;this.count=count;this.target=target;this.progress=count/target;this.visualProgress=this.progress;
  if(this.backdrop)this.backdrop.visible=phase==='toss'&&this.backdrop.userData.ready;for(const d of this.decor||[])d.visible=phase!=='toss';
  if(phase==='toss')this.tossing();else if(phase==='chop')this.chopping();else if(phase==='boil')this.boiling();else if(phase==='sauce')this.sauce();else this.plating(phase==='plate'?count:target);}
  chopping(){const f=this.food;const board=this.box(5.8,.22,3.6,0xb8844f,f);board.position.y=.09;const edge=this.box(5.7,.035,3.5,0xd8ad73,f);edge.position.y=.215;
@@ -84,7 +85,9 @@ export class Kitchen {
  this.makeSpoon(1.25);this.makeSteam(1.4);}
  sauce(){this.stove();const f=this.food;const profile=[[0,.3],[1.42,.3],[1.7,.64],[1.73,.72],[1.68,.74],[1.6,.63],[1.4,.39],[0,.39]].map(p=>new T.Vector2(...p));this.mesh(new T.LatheGeometry(profile,80),this.mat(0x35433e,.32,.45),f);const handle=this.box(1.55,.17,.28,C.pan,f);handle.position.set(2.25,.55,.2);handle.rotation.y=-.2;
  this.chunks=this.asset('pan_ragu');this.chunks.position.y=.56;this.makeSpoon(.81);this.makeSteam(.9);}
- plating(count){this.food.position.set(this.phase==='intro'||this.phase==='final'?1.8:0,0,0);this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));this.layers[0].position.y=-.06;this.layers[1].position.y=.81;this.layers[2].position.y=.95;this.layers[3].position.set(.05,1.03,-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
+ plating(count){this.food.position.set(this.phase==='intro'||this.phase==='final'?1.8:0,0,0);
+ // v1.9.3: できあがりの場面は、お皿を大きく見せる。
+ if(this.phase==='final'){this.food.scale.setScalar(FINAL_PLATE_SCALE);this.food.position.x=2.6;}this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));this.layers[0].position.y=-.06;this.layers[1].position.y=.81;this.layers[2].position.y=.95;this.layers[3].position.set(.05,1.03,-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
  updatePlate(dt){if(!this.layers)return;const k=this.reduced?1:1-Math.exp(-dt*7);this.layers.forEach((o,i)=>{this.layerValues[i]+=(this.layerTargets[i]-this.layerValues[i])*k;const p=this.layerValues[i];o.visible=p>.001;const size=Math.max(.001,Math.cbrt(p));o.scale.set(size*1.2,size,size*1.2);});}
  updateState(phase,count,target){
  // Keep the same objects and stir angle across actions. Only scene changes rebuild.
