@@ -2,7 +2,7 @@ import {Show,STAGES,sanitize} from './state.mjs?v=1.8';
 import {Kitchen} from './scene.mjs?v=1.8';
 import {loadFoodKit} from './food-kit.mjs?v=1.1';
 import {CameraMotion} from './camera.mjs?v=1.1';
-import {Music} from './kitchen-music.mjs?v=1.9';
+import {Music} from './kitchen-music.mjs?v=1.9.1';
 const $=id=>document.getElementById(id),storageKey='pasta-festa-stage-v1';
 let config=sanitize(),storageOK=true;
 try{config=sanitize(JSON.parse(localStorage.getItem(storageKey)||'{}'));}catch{storageOK=false;}
