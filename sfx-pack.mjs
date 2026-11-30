@@ -12,6 +12,7 @@ export const SFX_PACK={
  "basil":[14.7627, 0.8719],
  "fanfare":[16.0346, 4.2034],
  "applause":[20.638, 3.6702],
- "simmerBoil":[24.7082, 8.0, 1],
- "simmerSauce":[33.1082, 9.0, 1]
+ "cracker":[24.7082, 1.602],
+ "simmerBoil":[26.7102, 8.0, 1],
+ "simmerSauce":[35.1102, 9.0, 1]
 };

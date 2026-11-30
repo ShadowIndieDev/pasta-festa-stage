@@ -13,5 +13,6 @@ cheese       #244902  Grating cheese                     JarredGibb
 basil        #538152  Game Rustle Leaves                 Fupicat
 fanfare      #626259  You've succeeded (game jingle)     Rolly-SFX
 applause     #529455  Short applause                     johntrap
+cracker      #26349   partypopper.flac (Streety) ＋ #416453 Confetti Rustle 7.0〜8.6秒 (KalhanRaina)
 simmerBoil   #420228  Boiling water                      14FPanska_Nemec_Petr
 simmerSauce  #351275  Bubbling Sauce                     Kinoton

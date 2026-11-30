@@ -15,6 +15,8 @@ export function tone(ctx,out,t,{freq=440,to=0,type='sine',peak=.15,attack=.005,d
  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);o.onended=()=>{o.disconnect();g.disconnect();};}
 
 export const SFX={
+ // v1.10 できた！のクラッカー（録った音が無い時）: a sharp pop, then a paper rustle.
+ cracker(c,o,t){burst(c,o,t,{type:'highpass',freq:900,q:.6,peak:.5,attack:.002,dur:.09});burst(c,o,t,{type:'lowpass',freq:500,q:.8,peak:.25,attack:.002,dur:.12});burst(c,o,t+.06,{type:'bandpass',freq:5200,to:3000,q:.6,peak:.06,attack:.05,dur:.9});},
  // 幕をあける: a soft rising swish, then three bright notes.
  curtain(c,o,t){burst(c,o,t,{type:'lowpass',freq:300,to:3200,q:.7,peak:.14,attack:.35,dur:1});[523,659,784].forEach((f,i)=>{tone(c,o,t+.4+i*.13,{freq:f,type:'triangle',peak:.1,dur:.9});tone(c,o,t+.4+i*.13,{freq:f*2,peak:.025,dur:.6});});},
  // 次の係が はじめる / 再開: a small kitchen bell.

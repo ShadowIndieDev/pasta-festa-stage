@@ -47,3 +47,6 @@ dialog{font-size:15px}label{font-size:15px}.note{font-size:14px;color:#4f5c4a}h3
 @media(max-height:600px) and (min-width:701px){h1,body:not([data-phase=final]) #headline h1{font-size:40px}#intro{width:420px}#performance{bottom:56px}}
 body[data-phase=final] #scene-strip{display:none}
 body[data-overlay] #headline{visibility:hidden}
+/* v1.10: 「できた！」の札は左へ寄せて食材を隠さない。紙吹雪のcanvasは3Dの上・札の下。 */
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(min-width:701px){body[data-done] #interlude{left:3.5%;top:50%;transform:translateY(-50%);width:min(380px,27%);padding:26px 24px}body[data-done] #interlude h2{font-size:clamp(34px,3.4vw,54px)}body[data-done] #interlude p:not(.eyebrow){font-size:clamp(20px,2vw,30px)}}
