@@ -81,7 +81,7 @@ movie.addEventListener('dblclick',e=>{e.preventDefault();window.__napoliFullscre
 // マウスを動かした時だけ、少しの間 矢印と線を出す（再生中）。
 let idleTimer=0;movie.addEventListener('mousemove',()=>{movie.classList.add('awake');document.body.classList.add('awake');movie.classList.remove('idle');clearTimeout(idleTimer);idleTimer=setTimeout(()=>{movie.classList.remove('awake');document.body.classList.remove('awake');movie.classList.add('idle');},1800);});
 // クイズを先に読み、続けてパスタ（3Dの準備に時間がかかるので、前の画面の間に用意しておく）。
-$('quiz').addEventListener('load',()=>{if(!$('pasta').getAttribute('src'))$('pasta').src='./index.html';if(at===1)focusAt();},{once:true});
+$('quiz').addEventListener('load',()=>{if(!$('pasta').getAttribute('src'))$('pasta').src='./kitchen.html';if(at===1)focusAt();},{once:true});
 $('quiz').src='../napoli-eiyou-quiz/';
 $('pasta').addEventListener('load',()=>{tell('pasta',at===2?'here':'away');if(at===2)focusAt();});
 function focusFrame(id){try{$(id).focus();$(id).contentWindow.focus();}catch{}}

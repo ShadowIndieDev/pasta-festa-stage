@@ -1,24 +1,108 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#f5eddf"><meta name="description" content="キッチンナポリ　みんなでつくるパスタの発表"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>キッチンナポリ</title><link rel="stylesheet" href="style.css?v=1.10"></head>
-<body>
-<main id="stage" tabindex="-1" aria-label="キッチンナポリの舞台">
- <div id="world" aria-hidden="true"></div><div class="vignette"></div><canvas id="confetti" aria-hidden="true"></canvas>
- <header><div class="brand"><i></i><span>キッチンナポリ</span></div><span id="scene-number"></span><button id="redo" class="redo" hidden title="この係の発表を最初から（Rキー）">↺ やり直す</button><button id="teacher-open" class="quiet" aria-label="先生用の操作・設定を開く" title="先生用の操作（Sキー）">•••</button></header>
- <section id="headline"><p id="role" class="eyebrow" hidden></p><h1 id="title">キッチンナポリ</h1><p id="hint" hidden></p></section>
- <div id="feedback" role="status" aria-live="polite"></div>
- <div id="camera-badge" hidden><span></span>カメラ使用中</div>
- <div id="error" role="alert" hidden></div>
- <section id="intro" class="glass"><h2>本場イタリアのパスタを<br>みんなでつくろう！</h2><div class="cast"><span>1<b id="cast1">切る</b></span><span>2<b id="cast2">混ぜる</b></span><span>3<b id="cast3">盛り付ける</b></span></div><button id="start" class="primary">はじめる <span>→</span></button><button id="intro-settings" class="textbutton">先生用の準備</button></section>
- <section id="interlude" class="glass" hidden><p id="interlude-kicker" class="eyebrow"></p><h2 id="interlude-title"></h2><p id="interlude-text"></p><button id="continue" class="primary"></button></section>
- <section id="final" hidden><h2>できあがり！</h2><button id="replay" class="textbutton">もう一度 ↺</button></section>
- <footer id="performance" hidden><div><span id="step-label"></span><div id="dots" aria-label="作業の進み具合"></div></div><button id="action" class="action"></button><div id="motion-tip"><div id="motion-meter"><i></i></div><span id="input-hint"></span></div></footer>
- <div id="scene-strip" aria-hidden="true"><span>1 切る</span><b>—</b><span>2 混ぜる</span><b>—</b><span>3 盛り付け</span></div>
-</main>
-<dialog id="settings"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">BACKSTAGE</p><h2>先生用</h2></div><button class="close" aria-label="閉じる">×</button></div></form>
- <p class="note">開いている間は止まります。S で開く／Esc で閉じる。</p>
- <div class="settings-grid"><section><h3>生徒の出番</h3><label hidden>投げる係の表示名<input id="name0" maxlength="24"></label><label>切る係の表示名<input id="name1" maxlength="24"></label><label>混ぜる係の表示名<input id="name2" maxlength="24"></label><label>盛り付け係の表示名<input id="name3" maxlength="24"></label><p class="note">生徒のスイッチは Space です。</p><label>作業の量<select id="amount"><option value="0.67">少なめ（9・16・19・7回）</option><option value="1">標準（24・24・28・16回）</option><option value="1.5">ゆったり（36・36・42・24回）</option></select></label><p class="note">時間制限なし。変更は次の場面から。</p></section>
- <section><h3>手・腕で混ぜる</h3><label>カメラ<select id="camera-select"><option value="">端末の標準カメラ</option></select></label><div class="camera-preview"><video id="camera" muted playsinline></video><div id="roi-outline"></div><span id="camera-status">カメラは停止中です</span></div><div class="row"><button id="camera-start" class="secondary">カメラを接続</button><button id="camera-stop" class="secondary">停止</button></div><label>動きを見る範囲<select id="roi"><option value="center">中央（手・腕を中央へ）</option><option value="left">映像の左側</option><option value="right">映像の右側</option><option value="full">映像全体</option></select></label><label>反応のしやすさ <output id="sensitivity-value">3</output><input id="sensitivity" type="range" min="1" max="5" step="1"></label><div class="meter"><i id="teacher-meter"></i></div><p class="note">映像の動きに反応します（まわりの人の動きにも）。録画・送信はしません。</p></section>
- <section><h3>演出</h3><p id="bgm-status" class="note" role="status">イタリアのキッチン「小さなキッチンのワルツ」</p><label class="check"><input id="music" type="checkbox"> BGM・調理音</label><label>音量<input id="volume" type="range" min="0" max="60" step="1"></label><label class="check"><input id="reduced" type="checkbox"> 動きの少ない演出</label><label class="check"><input id="autoNext" type="checkbox"> 場面が終わったら自動で次へ</label><p class="note">ふだんは場面の間で先生の操作を待ちます。</p><button id="fullscreen" class="secondary">画面いっぱいに表示</button></section>
- <section><h3>発表を進める</h3><div class="row"><button id="assist" class="secondary">作業を1回進める</button><button id="skip" class="secondary">この場面を仕上げる</button></div><button id="reset" class="secondary danger">最初からやり直す</button><p id="save-status" class="note" role="status"></p><details><summary>キー操作など（v1.12）</summary><p class="note">F 全画面の入／切、Enter・Space 「できた！」「はじめる」の札のボタン（Enter は最初の「はじめる」も）、P 一時停止／再開、N 次の場面、R やり直す（この係の最初から）、S 先生用。設定はこのブラウザに保存されます。名前はニックネームでも使えます。</p><p class="note">参加を楽しむための教材です。回数や動きから能力を評価するものではありません。</p><a href="vendor/THREE-LICENSE.txt">Three.js ライセンス</a></details></section></div>
- <button id="settings-done" class="primary">舞台へもどる</button>
-</dialog><script type="module" src="app.mjs?v=1.12.4"></script></body></html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>キッチンナポリ　はっぴょう（動画 → クイズ → パスタ）</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#eee5d4;font-family:'Yu Gothic UI','Meiryo',sans-serif}
+#track{display:flex;width:300vw;height:100dvh;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+body[data-at="1"] #track{transform:translateX(-100vw)}body[data-at="2"] #track{transform:translateX(-200vw)}
+.panel{width:100vw;height:100%;flex:none;position:relative}
+iframe{border:0;width:100%;height:100%;display:block;background:#eee5d4}
+/* 矢印：下の角（クイズの答えのボタン・パスタの札にかぶらない）。発表の邪魔にならない淡さ。マウスを近づけるとはっきり。 */
+.go{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:5;width:58px;height:58px;border-radius:50%;border:1px solid #c6cfba;
+ background:#fffaf0d9;color:#305e4b;box-shadow:0 6px 24px #21382318;cursor:pointer;opacity:.6;transition:opacity .2s;display:grid;place-items:center;padding:0}
+.go:hover,.go:focus-visible{opacity:1}.go:focus-visible{outline:4px solid #dd9444;outline-offset:3px}.go svg{width:26px;height:26px}
+#next{right:max(14px,env(safe-area-inset-right,0px))}
+#back{left:max(10px,env(safe-area-inset-left,0px));width:46px;height:46px;opacity:.35}#back svg{width:20px;height:20px}
+body[data-at="0"] #back,body[data-at="2"] #next,body.moving .go{opacity:0;pointer-events:none}
+/* 動画の画面：黒い地に動画だけ。止めている間だけ、案内と進み具合の線が出る。 */
+#movie{background:#000;overflow:hidden;outline:none}
+#movie video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+#movie.playing.idle{cursor:none}
+body[data-at="0"].playing #next{opacity:0;pointer-events:none}
+body[data-at="0"].playing.awake #next{opacity:.6;pointer-events:auto}
+#veil{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .35s}
+#movie.playing #veil{opacity:0}
+#play-mark{width:104px;height:104px;border-radius:50%;background:#fffaf0e6;color:#305e4b;display:grid;place-items:center;box-shadow:0 10px 40px #0006}
+#play-mark svg{width:46px;height:46px;margin-left:8px}
+#hint{position:absolute;left:0;right:0;bottom:34px;text-align:center;color:#f5eddf;font-size:clamp(14px,1.3vw,19px);letter-spacing:.06em;text-shadow:0 1px 6px #000c;transition:opacity .35s}
+#hint b{display:inline-block;padding:2px 9px;margin:0 3px;border:1px solid #f5eddf88;border-radius:6px;font-weight:600}
+#movie.playing #hint{opacity:0}
+#bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff22;transition:opacity .35s}#bar i{display:block;height:100%;width:0;background:#e9b949}
+#movie.playing:not(.awake) #bar{opacity:0}
+#ended{position:absolute;inset:0;display:none;place-content:center;gap:18px;text-align:center;color:#f5eddf;background:#000a}
+#movie.ended #ended{display:grid}#movie.ended #veil,#movie.ended #hint{display:none}
+#ended p{margin:0;font-size:clamp(22px,2.4vw,34px);font-weight:700;letter-spacing:.05em}
+#ended small{font-size:clamp(14px,1.2vw,18px);opacity:.85}#ended small b{border:1px solid #f5eddf88;border-radius:6px;padding:1px 8px;margin:0 3px}
+/* 動画のファイルが見つからない時：選ぶ画面 */
+#pick{position:absolute;inset:0;display:none;place-content:center;gap:16px;text-align:center;color:#f5eddf;padding:24px}
+#movie.nofile #pick{display:grid}#movie.nofile #veil,#movie.nofile #hint,#movie.nofile #bar{display:none}
+#movie.drag #pick{outline:3px dashed #e9b949;outline-offset:-18px}
+#pick h2{margin:0;font-size:clamp(22px,2.4vw,34px)}#pick p{margin:0;opacity:.85;line-height:1.8}
+#pick label{justify-self:center;background:#305e4b;color:#fffbed;padding:14px 26px;border-radius:4px 20px 4px 4px;font-weight:600;cursor:pointer}
+#pick input{display:none}
+@media(prefers-reduced-motion:reduce){#track{transition-duration:.01s}}
+</style></head><body data-at="0">
+<div id="track">
+<div class="panel" id="movie" tabindex="-1" aria-label="発表の動画">
+ <video id="video" preload="auto" playsinline></video>
+ <div id="veil"><div id="play-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg></div></div>
+ <div id="hint"><b>Enter</b> 再生／一時停止　<b>←</b><b>→</b> 5秒もどす／すすめる　<b>F</b> 全画面</div>
+ <div id="bar"><i></i></div>
+ <div id="ended"><p>動画はここまで</p><small><b>Enter</b> クイズへ　　<b>R</b> もう一度見る</small></div>
+ <div id="pick"><h2>発表の動画を選んでください</h2><p>動画のファイルを選ぶか、ここへドラッグしてください。<br>選んだ動画は、この端末の中だけで再生します（どこへも送りません）。</p><label>動画のファイルを選ぶ<input id="file" type="file" accept="video/*"></label></div>
+</div>
+<div class="panel"><iframe id="quiz" title="えいようクイズ" allow="fullscreen; autoplay"></iframe></div>
+<div class="panel"><iframe id="pasta" title="キッチンナポリ" allow="fullscreen; camera; autoplay"></iframe></div></div>
+<button id="next" class="go" aria-label="次へ" title="次へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="back" class="go" aria-label="前へもどる" title="前へもどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),movie=$('movie'),video=$('video');
+const html=id=>{const el=$(id),bin=atob(el.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);el.textContent='';return new TextDecoder().decode(u);};
+const NAMES=['発表動画','えいようクイズ','キッチンナポリ'],HASH=['#video','#quiz','#pasta'];
+let at=Math.max(0,HASH.indexOf(location.hash));
+// 動画：同じフォルダの 発表動画.mp4。読めない時は選ぶ画面。
+let objectUrl=null;
+video.addEventListener('error',()=>{if(!objectUrl)movie.classList.add('nofile');});
+video.addEventListener('loadeddata',()=>movie.classList.remove('nofile'));
+movie.classList.add('nofile');
+function useFile(f){if(!f||!f.type.startsWith('video/')&&!/\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name))return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);movie.classList.remove('nofile','ended');video.src=objectUrl;video.load();movie.focus();}
+$('file').onchange=e=>useFile(e.target.files[0]);
+movie.addEventListener('dragover',e=>{e.preventDefault();movie.classList.add('drag');});movie.addEventListener('dragleave',()=>movie.classList.remove('drag'));
+movie.addEventListener('drop',e=>{e.preventDefault();movie.classList.remove('drag');useFile(e.dataTransfer.files[0]);});
+const sync=()=>{const p=!video.paused&&!video.ended;movie.classList.toggle('playing',p);document.body.classList.toggle('playing',p&&at===0);};
+video.addEventListener('play',sync);video.addEventListener('pause',sync);video.addEventListener('ended',()=>{movie.classList.add('ended');sync();});
+video.addEventListener('timeupdate',()=>{$('bar').firstChild.style.width=(video.duration?video.currentTime/video.duration*100:0)+'%';});
+function toggle(){if(movie.classList.contains('nofile'))return;if(video.paused||video.ended){movie.classList.remove('ended');video.play().catch(()=>{});}else video.pause();}
+movie.addEventListener('click',e=>{if(e.target.closest('#pick'))return;toggle();});
+movie.addEventListener('dblclick',e=>{e.preventDefault();window.__napoliFullscreen();});
+// マウスを動かした時だけ、少しの間 矢印と線を出す（再生中）。
+let idleTimer=0;movie.addEventListener('mousemove',()=>{movie.classList.add('awake');document.body.classList.add('awake');movie.classList.remove('idle');clearTimeout(idleTimer);idleTimer=setTimeout(()=>{movie.classList.remove('awake');document.body.classList.remove('awake');movie.classList.add('idle');},1800);});
+// クイズを先に読み、続けてパスタ（3Dの準備に時間がかかるので、前の画面の間に用意しておく）。
+$('quiz').addEventListener('load',()=>{if(!$('pasta').getAttribute('src'))$('pasta').src='./kitchen.html';if(at===1)focusAt();},{once:true});
+$('quiz').src='../napoli-eiyou-quiz/';
+$('pasta').addEventListener('load',()=>{tell('pasta',at===2?'here':'away');if(at===2)focusAt();});
+function focusFrame(id){try{$(id).focus();$(id).contentWindow.focus();}catch{}}
+function focusAt(){if(at===0)movie.focus({preventScroll:true});else focusFrame(at===1?'quiz':'pasta');}
+function tell(id,what){try{$(id).contentWindow.postMessage({napoli:what},'*');}catch{}}
+function go(to){to=Math.max(0,Math.min(2,to));if(to===at)return;const from=at;at=to;document.body.dataset.at=at;document.body.classList.add('moving');
+ if(from===0)video.pause();if(from===2)tell('pasta','away');sync();history.replaceState(null,'',HASH[at]);
+ setTimeout(()=>{document.body.classList.remove('moving');if(at===2)tell('pasta','here');focusAt();},matchMedia('(prefers-reduced-motion: reduce)').matches?50:950);}
+$('next').onclick=()=>go(at+1);$('back').onclick=()=>go(at-1);
+document.body.dataset.at=at;if(at!==0){$('track').style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>$('track').style.transition=''));}focusAt();
+// 全画面：このページごと全画面にする（中のアプリの F キー・ボタンからも呼ばれる）。
+window.__napoliFullscreen=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{});};
+window.addEventListener('message',e=>{if(e.data&&e.data.napoli==='fullscreen')window.__napoliFullscreen();});
+// キー（動画の画面の時）：Enter・Space 再生／一時停止（終わった後の Enter はクイズへ）、←→ 5秒、R はじめから、F 全画面。
+window.addEventListener('keydown',e=>{
+ if(e.key==='f'||e.key==='F'){e.preventDefault();window.__napoliFullscreen();return;}
+ if(at!==0||e.repeat||e.target.closest?.('input'))return;
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(movie.classList.contains('ended')&&e.key==='Enter')go(1);else toggle();}
+ else if(e.key==='ArrowLeft'){e.preventDefault();video.currentTime=Math.max(0,video.currentTime-5);movie.classList.remove('ended');}
+ else if(e.key==='ArrowRight'){e.preventDefault();if(video.duration)video.currentTime=Math.min(video.duration-.05,video.currentTime+5);}
+ else if(e.key==='r'||e.key==='R'){e.preventDefault();movie.classList.remove('ended');video.currentTime=0;video.play().catch(()=>{});}
+});
+})();
+</script></body></html>
