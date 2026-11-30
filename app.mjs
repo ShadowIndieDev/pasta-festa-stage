@@ -1,6 +1,6 @@
 import {Show,STAGES,sanitize} from './state.mjs?v=1.9.2';
 import {plateLayer} from './cooking-motion.mjs?v=1.9.2';
-import {Kitchen} from './scene.mjs?v=1.11';
+import {Kitchen} from './scene.mjs?v=1.12';
 import {loadFoodKit} from './food-kit.mjs?v=1.11';
 import {CameraMotion} from './camera.mjs?v=1.1';
 import {Music} from './kitchen-music.mjs?v=1.10';

@@ -22,8 +22,8 @@ export class Kitchen {
  // v1.4: linen towel, olive oil bottle, potted basil and lemons are modelled in props.mjs.
  const cloth=linen();cloth.position.set(4.8,-.1,1.4);cloth.rotation.y=-.15;this.root.add(cloth);
  const bottle=oilBottle();bottle.position.set(-4.8,-.1,-1.9);bottle.rotation.y=.25;this.root.add(bottle);
- const herbpot=basilPot();herbpot.position.set(6,-.1,-2.4);this.root.add(herbpot);
- this.decor=[];for(let i=0;i<3;i++){this.decor.push(this.tomato(-4.4+i*.4,.2,2.3+Math.sin(i*2)*.4,.35,this.root));}const fruit=lemon();fruit.position.set(5.45,.17,-.35);fruit.rotation.y=.5;this.root.add(fruit);const half=lemonHalf();half.position.set(6.15,.17,.15);this.root.add(half);
+ const herbpot=basilPot();herbpot.position.set(6,-.1,-2.4);this.root.add(herbpot);this.herbpot=herbpot;
+ this.decor=[];for(let i=0;i<3;i++){this.decor.push(this.tomato(-4.4+i*.4,.2,2.3+Math.sin(i*2)*.4,.35,this.root));}const fruit=lemon();fruit.position.set(5.45,.17,-.35);fruit.rotation.y=.5;this.root.add(fruit);const half=lemonHalf();half.position.set(6.15,.17,.15);this.root.add(half);this.lemons=[fruit,half];
  this.makeBackdrop();
  this.food=new T.Group();this.scene.add(this.food);}
 
@@ -36,6 +36,8 @@ export class Kitchen {
  clear(){const geometries=new Set(),materials=new Set();this.food.traverse(o=>{if(o.userData.sharedFood)return;if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.food.clear();this.food.position.set(0,0,0);this.steam=[];this.spoon=null;this.knife=null;this.chunks=null;this.noodles=null;this.layers=null;this.bubbles=[];this.slices=[];this.pendingChop=null;this.tossItems=null;this.flight=null;this.actionAge=99;this.stirAngle=0;this.stirSpeed=0;}
  display(phase,count,target){this.clear();this.food.scale.setScalar(1);this.phase=phase;this.count=count;this.target=target;this.progress=count/target;this.visualProgress=this.progress;
  if(this.backdrop)this.backdrop.visible=phase==='toss'&&this.backdrop.userData.ready;for(const d of this.decor||[])d.visible=phase!=='toss';
+ // v1.12: できあがりの大きなお皿がレモンに重なっていた → その場面だけレモンを隠し、バジルの鉢を少し奥へ。
+ for(const l of this.lemons||[])l.visible=phase!=='final';this.herbpot?.position.set(phase==='final'?6.7:6,-.1,phase==='final'?-3:-2.4);
  if(phase==='toss')this.tossing();else if(phase==='chop')this.chopping();else if(phase==='boil')this.boiling();else if(phase==='sauce')this.sauce();else if(phase==='intro')this.introTable();else this.plating(phase==='plate'?count:target);}
  // v1.11: 最初の画面は「これから作る」台。完成のお皿は出さない（元の絵：art/intro/IntroLayout_A.png）。
  // 奥にカゴの野菜と空の鍋・木べら、手前にまな板と包丁・トマト、横に紙袋のスパゲッティ（art/build_intro_kit.py）。
@@ -111,8 +113,10 @@ export class Kitchen {
  this.chunks=this.asset('pan_ragu');this.chunks.position.y=.56;this.makeSpoon(.81);this.makeSteam(.9);}
  plating(count){this.food.position.set(this.phase==='intro'||this.phase==='final'?1.8:0,0,0);
  // v1.9.3: できあがりの場面は、お皿を大きく見せる。
- if(this.phase==='final'){this.food.scale.setScalar(FINAL_PLATE_SCALE);this.food.position.x=2.6;}this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));this.layers[0].position.y=-.06;this.layers[1].position.y=.81;this.layers[2].position.y=.95;this.layers[3].position.set(.05,1.03,-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
- updatePlate(dt){if(!this.layers)return;const k=this.reduced?1:1-Math.exp(-dt*7);this.layers.forEach((o,i)=>{this.layerValues[i]+=(this.layerTargets[i]-this.layerValues[i])*k;const p=this.layerValues[i];o.visible=p>.001;const size=Math.max(.001,Math.cbrt(p));o.scale.set(size*1.2,size,size*1.2);});}
+ if(this.phase==='final'){this.food.scale.setScalar(FINAL_PLATE_SCALE);this.food.position.x=2.6;}this.asset('plate');this.layers=['spaghetti','ragu','parmesan','basil'].map(n=>this.asset(n));// v1.12: できあがりは、お皿いっぱいに盛る（麺を広く高く、ソース・チーズも広く）。
+ this.plateFill=this.phase==='final'?[[1.17,1.3],[1.42,1.25],[1.42,1.25],[1.2,1.2]]:[[1,1],[1,1],[1,1],[1,1]];const lift=this.plateFill[0][1];
+ this.layers[0].position.y=-.06;this.layers[1].position.y=.81*lift+.02*(lift-1);this.layers[2].position.y=.95*lift;this.layers[3].position.set(.05,1.03*lift+.04*(lift-1),-.05);this.layerValues=platingFractions(count,this.target);this.layerTargets=[...this.layerValues];this.updatePlate(1);this.makeSteam(.8);}
+ updatePlate(dt){if(!this.layers)return;const k=this.reduced?1:1-Math.exp(-dt*7);this.layers.forEach((o,i)=>{this.layerValues[i]+=(this.layerTargets[i]-this.layerValues[i])*k;const p=this.layerValues[i];o.visible=p>.001;const size=Math.max(.001,Math.cbrt(p)),[w,h]=this.plateFill?.[i]||[1,1];o.scale.set(size*1.2*w,size*h,size*1.2*w);});}
  updateState(phase,count,target){
  // Keep the same objects and stir angle across actions. Only scene changes rebuild.
  if(phase!==this.phase||target!==this.target||count>this.count+1||count<this.count){this.display(phase,count,target);return;}
