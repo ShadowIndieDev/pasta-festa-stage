@@ -1,9 +1,9 @@
-import {Show,STAGES,sanitize} from './state.mjs?v=1.9.2';
-import {plateLayer} from './cooking-motion.mjs?v=1.9.2';
-import {Kitchen} from './scene.mjs?v=1.12.1';
+import {Show,STAGES,sanitize} from './state.mjs?v=1.14.2';
+import {plateLayer} from './cooking-motion.mjs?v=1.14.2';
+import {Kitchen} from './scene.mjs?v=1.14.2';
 import {loadFoodKit} from './food-kit.mjs?v=1.11';
 import {CameraMotion} from './camera.mjs?v=1.1';
-import {Music} from './kitchen-music.mjs?v=1.10';
+import {Music} from './kitchen-music.mjs?v=1.14.2';
 import {Confetti} from './confetti.mjs?v=1.10';
 const $=id=>document.getElementById(id),storageKey='pasta-festa-stage-v1';
 let config=sanitize(),storageOK=true;

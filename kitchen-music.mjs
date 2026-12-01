@@ -1,5 +1,5 @@
 import {SFX} from './sfx.mjs?v=1.10';
-import {plateLayer} from './cooking-motion.mjs?v=1.9.2';
+import {plateLayer} from './cooking-motion.mjs?v=1.14.2';
 import {SFX_PACK} from './sfx-pack.mjs?v=1.10';
 // v1.9: Freesound（CC0）の録音の効果音（1本のmp3にまとめてある）。無い音・読めない時は sfx.mjs の作った音が鳴る。
 const PACK=new URL('./assets/sfx/kitchen-sfx.mp3?v=1.10',import.meta.url).href;

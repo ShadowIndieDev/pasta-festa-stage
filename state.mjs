@@ -7,8 +7,8 @@ export const STAGES = [
 // v1.6: the toss scene (role 0) is cut; the show starts at chopping. Role 0 stays in names[] so saved names keep their places.
 // 少なめ (amount .67) chops 3 per vegetable = 9; the other amounts keep 24 and 36.
 export const CHOP_FEW=9;
-// v1.9.2: 少なめの盛り付けは7回（内訳は cooking-motion.mjs の PLATE_FEW）。
-export const PLATE_FEW_TOTAL=7;
+// v1.9.2: 少なめの盛り付けは7回。v1.14.2 から4回（パスタ・ソース・チーズ・バジルを1回ずつ、内訳は cooking-motion.mjs の PLATE_FEW）。
+export const PLATE_FEW_TOTAL=4;
 // v1.7: 少なめ is the default amount. amountV marks settings saved from v1.7 on; older saved settings switch to 少なめ once.
 export const AMOUNT_VERSION=2;
 export const DEFAULTS={names:['投げる係','切る係','混ぜる係','盛り付け係'],sensitivity:3,amount:.67,amountV:AMOUNT_VERSION,music:true,volume:.22,autoNext:false,device:'',roi:'center',keys:[' ',' ',' ',' '],reduced:false};
